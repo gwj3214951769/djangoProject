@@ -1,0 +1,331 @@
+{% extends 'layout.html' %}
+
+{% load static %}
+
+
+{% block content %}
+    <div class="container">
+        <div class="panel panel-default">
+            <div class="panel-heading">
+                <h4 class="panel-title"><span class="glyphicon glyphicon-pencil" aria-hidden="true"></span> 评分预测
+                </h4>
+            </div>
+            <div class="panel-body">
+                <form method="post" novalidate>
+                    <div class="clearfix">
+                        {% csrf_token %}
+                        {% for field in form %}
+                            <div class="col-xs-4">
+                                <div class="form-group">
+                                    <label>{{ field.label }}</label>
+                                    {{ field }}
+                                    <!-- 显示错误信息 -->
+                                    <span style="color: red">{{ field.errors.0 }}</span>
+                                </div>
+                            </div>
+                        {% endfor %}
+                        <div class="col-xs-12">
+                            <button type="submit" class="btn btn-info">预 测</button>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <h2>预测结果：
+            <span style="color: #2aabd2">
+            {% if predicted_rating %}
+                {{ predicted_rating }}
+            {% else %}
+                0
+            {% endif %}
+            </span> 分
+        </h2>
+
+        <!-- 真实值与预测值对比图 -->
+        <div id="predictChart" style="width: 100%;height: 500px;margin-top: 30px;"></div>
+
+        <!-- 相关系数热力图 -->
+        <div id="heatmap" style="width: 100%;height:500px;margin-top: 0;"></div>
+    </div>
+{% endblock %}
+
+{% block js %}
+    <script src="{% static 'js/echarts.js' %}"></script>
+    <script type="text/javascript">
+        // DOM加载完毕后执行内部代码
+        $(function () {
+            initPredict(); //真实值与预测值对比图
+            initHeatmap(); // 相关系数热力图
+        })
+
+        /**
+         * 初始化真实值与预测值对比图
+         */
+        function initPredict() {
+            // 初始化图表
+            let chartDom = document.getElementById('predictChart');
+            let myChart = echarts.init(chartDom);
+
+            //从模板中获取数据
+            let chartData = {{ chart_data|safe }};
+
+            // 配置项
+            const option = {
+                title: {
+                    text: '真实值与预测值对比',
+                    subtext: `评估指标: MAE=${chartData.metrics.mae} | MSE=${chartData.metrics.mse} | R²=${chartData.metrics.r2}`,
+                    subtextStyle: {
+                        fontSize: 14,
+                        fontWeight: 'bold',
+                        center: 'center'
+                    }
+                },
+                tooltip: {
+                    trigger: 'axis',
+                    axisPointer: {
+                        type: 'cross'
+                    }
+                },
+                color: ['#5470c6', '#91cc75', '#c23531', '#2f4554'],
+                legend: {
+                    data: ['真实评分', '预测评分', '真实趋势线', '预测趋势线']
+                },
+                toolbox: {
+                    feature: {
+                        dataView: {show: true, readOnly: false},
+                    }
+                },
+                xAxis: {
+                    type: 'category',
+                    data: chartData.indices,
+                    name: '样本索引',
+                    nameTextStyle: {
+                        fontSize: 12,
+                        color: '#333',
+                        fontWeight: 'bold',
+                    },
+                },
+                yAxis: {
+                    type: 'value',
+                    name: '评分',
+                    nameLocation: 'middle',
+                    min: 6,
+                    max: 10,
+                    nameTextStyle: {
+                        fontSize: 12,
+                        color: '#333',
+                        fontWeight: 'bold',
+                    },
+                },
+                series: [
+                    {
+                        name: '真实评分',
+                        type: 'line',
+                        data: chartData.actual,
+                        smooth: true,
+                        symbol: 'none',
+                        lineStyle: {width: 1,},
+                        markPoint: {
+                            symbol: 'pin',
+                            symbolSize: 40,
+                            label: {
+                                color: '#fff',
+                                fontSize: 12,
+                                formatter: '{c}'
+                            },
+                            data: [
+                                {type: 'max',},
+                                {type: 'min',}
+                            ],
+                            itemStyle: {
+                                color: '#c23531' // 与真实趋势线颜色一致
+                            }
+                        }
+                    },
+                    {
+                        name: '预测评分',
+                        type: 'line',
+                        data: chartData.predicted,
+                        smooth: true,
+                        symbol: 'none',
+                        lineStyle: {
+                            width: 1,
+                            type: 'dashed'
+                        },
+                        markPoint: {
+                            symbol: 'pin',
+                            symbolSize: 40,
+                            label: {
+                                color: '#fff',
+                                fontSize: 12,
+                                formatter: '{c}'
+                            },
+                            data: [
+                                {type: 'max',},
+                                {type: 'min',}
+                            ],
+                            itemStyle: {
+                                color: '#2f4554' // 与预测趋势线颜色一致
+                            }
+                        }
+
+                    },
+                    {
+                        name: '真实趋势线',
+                        type: 'line',
+                        data: chartData.trend_actual,
+                        lineStyle: {
+                            color: '#c23531',
+                            width: 2,
+                            type: 'dotted'
+                        },
+                        symbol: 'none'
+                    },
+                    {
+                        name: '预测趋势线',
+                        type: 'line',
+                        data: chartData.trend_pred,
+                        lineStyle: {
+                            color: '#2f4554',
+                            width: 2,
+                            type: 'dotted'
+                        },
+                        symbol: 'none'
+                    }
+                ],
+
+            };
+
+            // 使用配置项显示图表
+            myChart.setOption(option);
+
+            // 响应式调整大小
+            window.addEventListener('resize', function () {
+                myChart.resize();
+            });
+
+        }
+
+        /**
+         * 初始化相关系数热力图
+         */
+        function initHeatmap() {
+            // 初始化图表
+            let chart = echarts.init(document.getElementById('heatmap'));
+
+            // 准备数据
+            let columns = {{ corr_data.columns|safe }};
+            let values = {{ corr_data.values|safe }};
+
+            // 生成热力图需要的data格式  [x轴索引, y轴索引, 数值]
+            let data = [];
+            for (let i = 0; i < columns.length; i++) {
+                for (let j = 0; j < columns.length; j++) {
+                    data.push([i, j, values[i][j]]);
+                }
+            }
+
+            // 配置项
+            const option = {
+                title: {
+                    text: '相关系数热力图',
+                    left: 'center',
+                    textStyle: {
+                        fontSize: 20,
+                        fontWeight: 'bold'
+                    },
+                },
+                tooltip: {
+                    position: 'top'
+                },
+                toolbox: {
+                    feature: {
+                       // restore: {show: true},
+                        saveAsImage: {show: true}
+                    }
+                },
+                grid: {
+                    left: '3%',
+                    right: '7%',
+                    bottom: '3%',
+                    containLabel: true
+                },
+                xAxis: {
+                    type: 'category',
+                    data: columns,
+                    splitArea: {
+                        show: true
+                    },
+                    axisLabel: {
+                        fontSize: 16,               // 文字大小（px）
+                        color: '#333',              // 文字颜色
+                        fontWeight: 'bold',         // 加粗（normal|bold|bolder|lighter|100~900）
+                        fontFamily: 'Arial',         // 字体类型
+                        margin: 8,                   // 标签与轴线距离（px）
+                        rotate: 0,                  // 旋转角度（-90~90）
+                        interval: 0                  // 显示间隔（0=全部显示）
+                    },
+
+                },
+                yAxis: {
+                    type: 'category',
+                    data: columns,
+                    splitArea: {
+                        show: true
+                    },
+                    axisLabel: {
+                        fontSize: 16,               // 文字大小（px）
+                        color: '#333',              // 文字颜色
+                        fontWeight: 'bold',         // 加粗（normal|bold|bolder|lighter|100~900）
+                        fontFamily: 'Arial',         // 字体类型
+                        margin: 8,                   // 标签与轴线距离（px）
+                        rotate: 0,                  // 旋转角度（-90~90）
+                        interval: 0                  // 显示间隔（0=全部显示）
+                    },
+                },
+                visualMap: {
+                    min: -1,
+                    max: 1,
+                    calculable: true,
+                    orient: 'vertical', // 垂直方向
+                    right: '2%',     // 右侧
+                    top: 'center',   // 垂直居中
+                    bottom: '0%',
+                    inRange: {
+                        // 深蓝 ->浅蓝
+                        color: ['#03045e', '#023e8a', '#0077b6', '#0096c7', '#00b4d8', '#48cae4', '#90e0ef']
+                    }
+                },
+                series: [{
+                    name: '相关系数',
+                    type: 'heatmap',
+                    data: data,
+                    label: {
+                        show: true,
+                        fontSize: 16,
+                        fontWeight: 'bold',
+                        color: '#333',
+                        formatter: function (params) {
+                            return params.value[2].toFixed(2);
+                        },
+                    },
+                    emphasis: {
+                        itemStyle: {
+                            shadowBlur: 10,
+                            shadowColor: 'rgba(0, 0, 0, 0.5)'
+                        }
+                    }
+                }]
+            };
+
+            // 使用配置项显示图表
+            chart.setOption(option);
+
+            // 响应式调整大小
+            window.addEventListener('resize', function () {
+                chart.resize();
+            });
+        }
+    </script>
+{% endblock %}

@@ -1,0 +1,30 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Register</title>
+    <link rel="stylesheet" href="{% static 'plugins/bootstrap-3.4.1/css/bootstrap.min.css' %}">
+    <link rel="stylesheet" href="{% static 'css/register.css' %}">
+
+</head>
+<body>
+<div class="container">
+    <h2>用户注册</h2>
+    <form method="post" novalidate>
+        {% csrf_token %}
+        {% for field in form %}
+            <div class="form-group">
+                <label>{{ field.label }}</label>
+                {{ field }}
+                <span style="color: red">{{ field.errors.0 }}</span>
+            </div>
+        {% endfor %}
+        <button type="submit" class="btn btn-primary" style="width: 100%;margin-top: 5px;">注 册</button>
+    </form>
+    <div style="text-align: center;margin-top: 5px;">已有账号？
+        <a style="color: blue;" href="/login/">立即登录</a>
+    </div>
+</div>
+</body>
+</html>

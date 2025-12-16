@@ -1,0 +1,64 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Login</title>
+    <link rel="stylesheet" href="{% static 'plugins/bootstrap-3.4.1/css/bootstrap.min.css' %}">
+    <link rel="stylesheet" href="{% static 'css/login.css' %}">
+</head>
+<body>
+<div class="container">
+    <h2>用户登录</h2>
+    <form method="post" novalidate>
+        {% csrf_token %}
+        <div class="form-group">
+            <label for="id_username">{{ form.username.label }}</label>
+            {{ form.username }}
+            <span style="color: red">{{ form.username.errors.0 }}</span>
+        </div>
+        <div class="form-group">
+            <label for="id_password">{{ form.password.label }}</label>
+            {{ form.password }}
+            <span style="color: red">{{ form.password.errors.0 }}</span>
+        </div>
+        <div class="form-group">
+            <label for="id_captcha">{{ form.captcha.label }}</label>
+            <div class="row">
+                <div class="col-xs-7">
+                    {{ form.captcha }}
+                    <span style="color: red;">{{ form.captcha.errors.0 }}</span>
+                </div>
+                <div class="col-xs-5">
+                    <img id="image_captcha" src="/image/captcha/" style="cursor: pointer;width: 115px;" alt="">
+                    看不清?换一张
+                </div>
+            </div>
+        </div>
+        <div class="checkbox">
+            <label>
+                <input type="checkbox" value="remember" name="remember"> 记住我
+            </label>
+        </div>
+
+        <button type="submit" class="btn btn-info" style="width: 100%;">登 录</button>
+    </form>
+    <div style="text-align: center;margin-top: 5px;">没有账号？
+        <a style="color: blue;" href="/register/">立即注册</a>
+    </div>
+</div>
+<script src="{% static 'js/jquery-3.6.0.min.js' %}"></script>
+<script type="text/javascript">
+    $(function () {
+        // 给id为image_captcha的<img>绑定点击事件
+        $("#image_captcha").click(function () {
+            // 给图片src拼接时间戳以刷新图片验证码
+            $(this).attr("src", function (index, originalSrc) {
+                return originalSrc.split('?')[0] + '?t=' + new Date().getTime();
+            })
+        })
+    })
+
+</script>
+</body>
+</html>

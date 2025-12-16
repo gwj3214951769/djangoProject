@@ -1,0 +1,46 @@
+{% extends 'layout.html' %}
+
+{% load static %}
+
+{% block css %}
+    <link rel="stylesheet" href="{% static 'plugins/bootstrap-datepicker/css/bootstrap-datepicker.min.css' %}">
+{% endblock %}
+
+{% block content %}
+    <div class="container">
+        <div class="panel panel-default">
+            <div class="panel-heading">
+                <h4 class="panel-title"><span class="glyphicon glyphicon-plus" aria-hidden="true"></span> 添加书籍 </h4>
+            </div>
+            <div class="panel-body">
+                <form method="post" enctype="multipart/form-data" novalidate>
+                    {% csrf_token %}
+                    {% for field in form %}
+                            <div class="form-group">
+                                <label>{{ field.label }}</label>
+                                {{ field }}
+                                <!-- 显示错误信息 -->
+                                <span style="color: red;">{{ field.errors.0 }}</span>
+                            </div>
+                    {% endfor %}
+                    <button type="submit" class="btn btn-primary">提 交</button>
+                </form>
+            </div>
+        </div>
+    </div>
+{% endblock %}
+
+{% block js %}
+    <script src="{% static 'plugins/bootstrap-datepicker/js/bootstrap-datepicker.min.js' %}"></script>
+    <script src="{% static 'plugins/bootstrap-datepicker/locales/bootstrap-datepicker.zh-CN.min.js' %}"></script>
+    <script type="text/javascript">
+        $(function () {
+            $('#id_last_update').datepicker({
+                format: 'yyyy-mm-dd',
+                language: "zh-CN",
+                autoclose: true
+            });
+
+        })
+    </script>
+{% endblock %}

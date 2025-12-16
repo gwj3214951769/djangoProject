@@ -1,0 +1,574 @@
+{% extends 'layout.html' %}
+
+{% load static %}
+
+{% block content %}
+    <div class="container-fluid">
+
+        <div class="row">
+            <div class="col-sm-6">
+                <div class="panel panel-default">
+                    <div class="panel-heading"><i class="fa fa-bar-chart" aria-hidden="true"></i> 状态平均评分柱状图
+                    </div>
+
+                    <!-- 状态平均评分柱状图 -->
+                    <div class="panel-body">
+                        <div id="bar1" style="width: 100%;height: 300px;"></div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-sm-6">
+                <div class="panel panel-default">
+                    <div class="panel-heading">
+                        <i class="fa fa-bar-chart" aria-hidden="true"></i> 频道平均评分柱状图
+                    </div>
+
+                    <!-- 频道平均评分柱状图 -->
+                    <div class="panel-body">
+                        <div id="bar2" style="width: 100%;height: 300px;"></div>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+
+        <div class="row">
+             <div class="col-sm-12">
+                <div class="panel panel-default">
+                    <div class="panel-heading"><i class="fa fa-bar-chart" aria-hidden="true"></i> 各评分数量分布柱状图
+                    </div>
+
+                    <!-- 各评分数量分布柱状图 -->
+                    <div class="panel-body">
+                        <div id="bar3" style="width: 100%;height: 300px;"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="row">
+            <div class="col-sm-6">
+                <div class="panel panel-default">
+                    <div class="panel-heading"><i class="fa fa-bar-chart" aria-hidden="true"></i> 小说类型平均评分柱状图
+                    </div>
+
+                    <!-- 小说类型平均评分柱状图 -->
+                    <div class="panel-body">
+                        <div id="bar4" style="width: 100%;height: 500px;"></div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-sm-6">
+                <div class="panel panel-default">
+                    <div class="panel-heading">
+                        <i class="fa fa-bar-chart" aria-hidden="true"></i> 小说评分排行柱状图
+                    </div>
+
+                    <!-- 小说评分排行柱状图 -->
+                    <div class="panel-body">
+                        <div id="bar5" style="width: 100%;height: 500px;"></div>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+
+
+    </div>
+{% endblock %}
+
+{% block js %}
+    <script src="{% static 'js/echarts.js' %}"></script>
+    <script type="text/javascript">
+        // DOM加载完毕后执行内部代码
+        $(function () {
+            initBar1();  // 连载中与完结小说平均评分分布柱状图
+            initBar2();   // 频道平均评分分布柱状图
+            initBar3();   // 各评分数量分布柱状图
+            initBar4();   // 说类型平均评分前20柱状图
+            initBar5();  // 评分排行前20的小说柱状图
+
+        })
+
+        /**
+         * 初始化连载中与完结小说平均评分分布柱状图
+         */
+        function initBar1() {
+            // 基于准备好的dom，初始化echarts实例
+            let myChart = echarts.init(document.getElementById('bar1'));
+
+            // 指定图表的配置项和数据
+            const option = {
+                title: {
+                    text: '连载中与完结小说平均评分分布',
+                    left: 'center',
+                    textStyle: {
+                        fontSize: 14,
+                        fontWeight: 'bold'
+                    },
+                },
+                tooltip: {
+                    trigger: 'axis',
+                    axisPointer: {
+                        type: 'shadow'
+                    }
+                },
+                grid: {
+                    left: '3%',
+                    right: '4%',
+                    bottom: '3%',
+                    containLabel: true
+                },
+                xAxis: [
+                    {
+                        type: 'category',
+                        data: [
+                            {% for item in state_avg_rating %}
+                                "{{ item.state }}",
+                            {% endfor %}
+                        ],
+                        axisTick: {
+                            alignWithLabel: true
+                        },
+                        axisLabel: {
+                            fontSize: 12,               // 文字大小（px）
+                            color: '#333',              // 文字颜色
+                            fontWeight: 'bold',         // 加粗（normal|bold|bolder|lighter|100~900）
+                            fontFamily: 'Arial',         // 字体类型
+                            margin: 8,                   // 标签与轴线距离（px）
+                            rotate: 0,                  // 旋转角度（-90~90）
+                            interval: 0                  // 显示间隔（0=全部显示）
+                        }
+                    }
+                ],
+                yAxis: [
+                    {
+                        type: 'value',
+                    }
+                ],
+                series: [
+                    {
+                        name: '平均评分',
+                        type: 'bar',
+                        barWidth: '50%',
+                        data: [
+                            {% for item in state_avg_rating %}
+                                {{ item.avg }},
+                            {% endfor %}
+                        ],
+                        itemStyle: {         // 柱子样式
+                            color: '#FFFF33', // 颜色
+                            borderRadius: 0   // 圆角
+                        },
+                        label: {            // 数据标签
+                            show: true,
+                            formatter: '{c} 分',  // {b} 类目名，{c} 数值
+                            position: 'top',  // 标签位置（top/inside等）
+                            color: '#333',       // 文字颜色
+                            fontSize: 12,        // 字体大小
+                            fontWeight: 'bold'   // 字体粗细
+                        },
+                    }
+
+                ]
+            };
+
+            // 使用刚指定的配置项和数据显示图表。
+            myChart.setOption(option);
+
+            // 窗口变化时自适应图表大小
+            window.addEventListener('resize', () => myChart.resize());
+        }
+
+        /**
+         * 初始化频道平均评分分布柱状图
+         */
+        function initBar2() {
+            // 基于准备好的dom，初始化echarts实例
+            let myChart = echarts.init(document.getElementById('bar2'));
+
+            // 指定图表的配置项和数据
+            const option = {
+                title: {
+                    text: '频道平均评分分布',
+                    left: 'center',
+                    textStyle: {
+                        fontSize: 14,
+                        fontWeight: 'bold'
+                    },
+                },
+                tooltip: {
+                    trigger: 'axis',
+                    axisPointer: {
+                        type: 'shadow'
+                    }
+                },
+                grid: {
+                    left: '3%',
+                    right: '4%',
+                    bottom: '3%',
+                    containLabel: true
+                },
+                xAxis: [
+                    {
+                        type: 'category',
+                        data: [
+                            {% for item in channel_avg_rating %}
+                                "{{ item.channel }}",
+                            {% endfor %}
+                        ],
+                        axisTick: {
+                            alignWithLabel: true
+                        },
+                        axisLabel: {
+                            fontSize: 12,               // 文字大小（px）
+                            color: '#333',              // 文字颜色
+                            fontWeight: 'bold',         // 加粗（normal|bold|bolder|lighter|100~900）
+                            fontFamily: 'Arial',         // 字体类型
+                            margin: 8,                   // 标签与轴线距离（px）
+                            rotate: 0,                  // 旋转角度（-90~90）
+                            interval: 0                  // 显示间隔（0=全部显示）
+                        }
+                    }
+                ],
+                yAxis: [
+                    {
+                        type: 'value',
+                    }
+                ],
+                series: [
+                    {
+                        name: '平均评分',
+                        type: 'bar',
+                        barWidth: '50%',
+                        data: [
+                            {% for item in channel_avg_rating %}
+                                {{ item.avg }},
+                            {% endfor %}
+                        ],
+                        itemStyle: {         // 柱子样式
+                            color: '#607B8B', // 颜色
+                            borderRadius: 0   // 圆角
+                        },
+                        label: {            // 数据标签
+                            show: true,
+                            formatter: '{c} 分',  // {b} 类目名，{c} 数值
+                            position: 'top',  // 标签位置（top/inside等）
+                            color: '#333',       // 文字颜色
+                            fontSize: 12,        // 字体大小
+                            fontWeight: 'bold'   // 字体粗细
+                        },
+                    }
+
+                ]
+            };
+
+            // 使用刚指定的配置项和数据显示图表。
+            myChart.setOption(option);
+
+            // 窗口变化时自适应图表大小
+            window.addEventListener('resize', () => myChart.resize());
+        }
+
+        /**
+         * 初始化各评分数量分布柱状图
+         */
+        function initBar3() {
+            // 基于准备好的dom，初始化echarts实例
+            let myChart = echarts.init(document.getElementById('bar3'));
+
+            // 指定图表的配置项和数据
+            const option = {
+                title: {
+                    text: '各评分数量分布',
+                    left: 'center',
+                    textStyle: {
+                        fontSize: 14,
+                        fontWeight: 'bold'
+                    },
+                },
+                tooltip: {
+                    trigger: 'axis',
+                    axisPointer: {
+                        type: 'shadow'
+                    }
+                },
+                grid: {
+                    left: '3%',
+                    right: '4%',
+                    bottom: '3%',
+                    containLabel: true
+                },
+                xAxis: [
+                    {
+                        type: 'category',
+                        name: '评分',
+                        nameLocation: 'middle',
+                        nameGap: 20,           // 名称与轴线距离
+                        nameTextStyle: {       // 名称文本样式
+                            fontSize: 12,
+                            color: '#333',
+                            fontWeight: 'bold',
+                        },
+                        data: [
+                            {% for item in rating_count %}
+                                {{ item.rating }},
+                            {% endfor %}
+                        ],
+                        axisTick: {
+                            alignWithLabel: true
+                        },
+                        axisLabel: {
+                            fontSize: 10,               // 文字大小（px）
+                            color: '#333',              // 文字颜色
+                            fontWeight: 'bold',         // 加粗（normal|bold|bolder|lighter|100~900）
+                            //fontFamily: 'Arial',         // 字体类型
+                            margin: 8,                   // 标签与轴线距离（px）
+                            rotate: 30,                  // 旋转角度（-90~90）
+                            interval: 0                  // 显示间隔（0=全部显示）
+                        }
+                    }
+                ],
+                yAxis: [
+                    {
+                        type: 'value',
+                        name: '数量',
+                        nameTextStyle: {
+                            fontSize: 12,
+                            color: '#333',
+                            fontWeight: 'bold',
+                        },
+                    }
+                ],
+                series: [
+                    {
+                        name: '数量',
+                        type: 'bar',
+                        barWidth: '50%',
+                        data: [
+                            {% for item in rating_count %}
+                                {{ item.rating_count }},
+                            {% endfor %}
+                        ],
+                        itemStyle: {         // 柱子样式
+                            color: '#3333ff', // 颜色
+                            borderRadius: 0   // 圆角
+                        },
+                        label: {            // 数据标签
+                            show: true,
+                            formatter: '{c}',  // {b} 类目名，{c} 数值
+                            position: 'top',  // 标签位置（top/inside等）
+                            color: '#333',       // 文字颜色
+                            fontSize: 10,        // 字体大小
+                            fontWeight: 'bold'   // 字体粗细
+                        },
+                    }
+
+                ]
+            };
+
+            // 使用刚指定的配置项和数据显示图表。
+            myChart.setOption(option);
+
+            // 窗口变化时自适应图表大小
+            window.addEventListener('resize', () => myChart.resize());
+        }
+
+
+        /**
+         * 初始化小说类型平均评分前20柱状图
+         */
+        function initBar4() {
+
+            // 基于准备好的dom，初始化echarts实例
+            let myChart = echarts.init(document.getElementById('bar4'));
+
+            // 原始数据
+            let originalData = [
+                {% for item in category_avg_rating %}
+                    {name: '{{item.category}}', value: {{item.avg}}},
+                {% endfor %}
+            ];
+
+            // 对数据进行升序排序
+            let sortedData = originalData.sort((a, b) => a.value - b.value);
+
+            // 指定图表的配置项和数据
+            const option = {
+                title: {
+                    text: '小说类型平均评分排行前20',
+                    top: 0,
+                    left: 'center',
+                    textStyle: {
+                        fontSize: 14,
+                        fontWeight: 'bold'
+                    },
+                },
+                tooltip: {
+                    trigger: 'axis',
+                    axisPointer: {
+                        type: 'shadow'
+                    }
+                },
+                grid: {
+                    left: '2%',
+                    right: '3%',
+                    top: '5%',
+                    bottom: '0%',
+                    containLabel: true
+                },
+                xAxis: [
+                    {
+                        type: 'value',  // 数值轴
+                        //axisTick: {
+                        //  alignWithLabel: true
+                        //}
+                    }
+                ],
+                yAxis: [
+                    {
+                        type: 'category',
+                        data: sortedData.map(item => item.name), // 排序后的类目名
+                        // 强制显示所有标签（避免自动隐藏）
+                        axisLabel: {
+                            show: true,
+                            fontSize: 12,               // 文字大小（px）
+                            color: '#333',              // 文字颜色
+                            fontWeight: 'bold',         // 加粗（normal|bold|bolder|lighter|100~900）
+                            fontFamily: 'Arial',         // 字体类型
+                            margin: 8,                   // 标签与轴线距离（px）
+                            rotate: 0,                  // 旋转角度（-90~90）
+                            interval: 0                  // 显示间隔（0=全部显示）
+                        }
+                    }
+                ],
+                series: [
+                    {
+                        //name: 'Direct',
+                        type: 'bar',
+                        barWidth: '50%',
+                        data: sortedData.map(item => item.value), // 排序后的数值
+                        itemStyle: {         // 柱子样式
+                            color: '#cc6600', // 颜色
+                            borderRadius: 0   // 圆角
+                        },
+                        // 显示数据标签
+                        label: {
+                            show: true,
+                            position: 'right', // 标签在柱子右侧显示
+                            formatter: '{c}',  // {b} 类目名，{c} 数值
+                            fontSize: 12,
+                            color: '#333',
+                            fontWeight: 'bold',
+                        },
+                    }
+                ],
+            };
+            // 使用刚指定的配置项和数据显示图表。
+            myChart.setOption(option);
+
+            // 窗口变化时自适应图表大小
+            window.addEventListener('resize', () => myChart.resize());
+        }
+
+        /**
+         * 初始化评分排行前20的小说柱状图
+         */
+        function initBar5() {
+
+            // 基于准备好的dom，初始化echarts实例
+            let myChart = echarts.init(document.getElementById('bar5'));
+
+            // 原始数据
+            let originalData = [
+                {% for item in book_queryset %}
+                    {name: '{{item.book_name}}', value: {{item.rating}}},
+                {% endfor %}
+            ];
+
+            // 对数据进行升序排序
+            let sortedData = originalData.sort((a, b) => a.value - b.value);
+
+            // 指定图表的配置项和数据
+            const option = {
+                title: {
+                    text: '小说评分排行前20',
+                    top: 0,
+                    left: 'center',
+                    textStyle: {
+                        fontSize: 14,
+                        fontWeight: 'bold'
+                    },
+                },
+                tooltip: {
+                    trigger: 'axis',
+                    axisPointer: {
+                        type: 'shadow'
+                    }
+                },
+                grid: {
+                    left: '0%',
+                    right: '4%',
+                    top: '5%',
+                    bottom: '3%',
+                    containLabel: true
+                },
+                xAxis: [
+                    {
+                        type: 'value',  // 数值轴
+                        //axisTick: {
+                        //  alignWithLabel: true
+                        //}
+                    }
+                ],
+                yAxis: [
+                    {
+                        type: 'category',
+                        data: sortedData.map(item => item.name), // 排序后的类目名
+                        // 强制显示所有标签（避免自动隐藏）
+                        axisLabel: {
+                            show: true,
+                            fontSize: 12,               // 文字大小（px）
+                            color: '#333',              // 文字颜色
+                            fontWeight: 'bold',         // 加粗（normal|bold|bolder|lighter|100~900）
+                            fontFamily: 'Arial',         // 字体类型
+                            margin: 8,                   // 标签与轴线距离（px）
+                            rotate: 0,                  // 旋转角度（-90~90）
+                            interval: 0                  // 显示间隔（0=全部显示）
+                        }
+                    }
+                ],
+                series: [
+                    {
+                        //name: 'Direct',
+                        type: 'bar',
+                        barWidth: '50%',
+                        data: sortedData.map(item => item.value), // 排序后的数值
+                        itemStyle: {         // 柱子样式
+                            color: '#66ff66', // 颜色
+                            borderRadius: 0   // 圆角
+                        },
+                        // 显示数据标签
+                        label: {
+                            show: true,
+                            position: 'right', // 标签在柱子右侧显示
+                            formatter: '{c}',  // {b} 类目名，{c} 数值
+                            fontSize: 12,
+                            color: '#333',
+                            fontWeight: 'bold',
+                        },
+                    }
+                ],
+            };
+            // 使用刚指定的配置项和数据显示图表。
+            myChart.setOption(option);
+
+            // 窗口变化时自适应图表大小
+            window.addEventListener('resize', () => myChart.resize());
+        }
+
+
+    </script>
+{% endblock %}

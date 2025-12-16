@@ -1,0 +1,76 @@
+{% extends 'layout.html' %}
+
+{% load static %}
+
+{% block css %}
+    <link rel="stylesheet" href="{% static 'plugins/bootstrap-datepicker/css/bootstrap-datepicker.min.css' %}">
+{% endblock %}
+
+{% block content %}
+    <div class="container">
+        <div class="panel panel-default">
+            <div class="panel-heading">
+                <h4 class="panel-title"><span class="glyphicon glyphicon-edit" aria-hidden="true"></span> 个人信息</h4>
+            </div>
+            <div class="panel-body">
+                <form method="post" enctype="multipart/form-data" novalidate>
+                    {% csrf_token %}
+                    {% for field in form %}
+                        <div class="form-group">
+                            <label>{{ field.label }}</label>
+                            {{ field }}
+                            <!-- 显示错误信息 -->
+                            <span style="color: red">{{ field.errors.0 }}</span>
+                        </div>
+                    {% endfor %}
+
+                    <!-- 图片预览 -->
+                    <div style="height: 100px;width: 100px;margin: 10px 0;border: 1px solid #dddddd;">
+                        {% if request.session.info.image %}
+                            <!-- 显示当前用户的头像 -->
+                            <img src="{{ request.session.info.image }}" alt="头像" style="width: 100px;height: 100px;"
+                                 id="previewImg">
+                        {% else %}
+                            <!-- 没有图片则隐藏 -->
+                            <img src="" alt="头像" style="width: 100px;height: 100px;display: none;"
+                                 id="previewImg">
+                        {% endif %}
+                    </div>
+
+                    <button type="submit" class="btn btn-info">保 存</button>
+                </form>
+            </div>
+        </div>
+    </div>
+{% endblock %}
+
+{% block js %}
+    <script type="text/javascript">
+        $(function () {
+            bindChangeAvatar(); //上传预览图片
+        });
+
+        /**
+         * 上传预览图片
+         */
+        function bindChangeAvatar() {
+            // 为id为id_image的标签绑定change事件 当用户选择文件后触发该回调函数
+            $('#id_image').change(function () {
+                //获取当前触发事件的jQuery对象 ，[0]将其转换为原生DOM元素 ，files[0]获取选中的文件列表（FileList对象）中的第一个文件（用户选择的第一个文件）
+                let file_obj = $(this)[0].files[0];
+                // 创建用于读取文件内容的FileReader实例
+                let reader = new FileReader();
+                // 将文件内容读取为Base64编码的Data URL
+                reader.readAsDataURL(file_obj);
+                // 当文件读取完成后触发onload回调
+                reader.onload = function (e) {
+                    //this.result获取读取结果（Data URL），将结果赋值给ID为previewImg的img标签的src属性
+                    $('#previewImg')[0].src = this.result;
+                };
+                $('#previewImg').show(); //显示隐藏的img标签
+            })
+        }
+    </script>
+{% endblock %}
+
+

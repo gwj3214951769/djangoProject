@@ -1,0 +1,53 @@
+/* 模板html额外样式 */
+
+body {
+    padding-top: 55px;
+    padding-left: 170px;
+}
+
+.navbar {
+    border-radius: 0;
+}
+
+/* 左侧垂直导航样式 */
+#sidebar {
+    position: fixed;
+    left: 0;
+    top: 48px;
+    bottom: 0;
+    width: 170px;
+    background-color: #f8f8f8;
+    border-right: 1px solid #e7e7e7;
+}
+
+/* 垂直导航字体设置 */
+.sidebar-nav li a {
+    color: #4c4c4c;
+    font-size: 14px;
+    font-family: "Microsoft YaHei", sans-serif;
+    font-weight: 500;
+}
+
+/* 导航链接悬停效果 */
+.sidebar-nav li a:hover {
+    background-color: #e7e7e7;
+}
+
+/* 覆盖导航栏高度 */
+.navbar-fixed-top {
+    min-height: 48px;
+    height: 48px;
+}
+
+.navbar-brand {
+    padding: 8px 15px;
+    height: 48px;
+    line-height: 32px;
+}
+
+/* 导航链接项调整 */
+.navbar-nav > li > a {
+    padding-top: 8px;
+    padding-bottom: 8px;
+    line-height: 32px;
+}

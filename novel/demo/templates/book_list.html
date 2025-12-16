@@ -1,0 +1,165 @@
+{% extends 'layout.html' %}
+
+{% block content %}
+    <div class="container-fluid">
+        <div style="margin-bottom: 10px" class="clearfix">
+            <a style="float: left;" class="btn btn-default" href="/book/add/">
+                <i class="fa fa-plus-square" aria-hidden="true"></i>
+                添加书籍
+            </a>
+
+            <!-- 书名搜索框 -->
+            <div style="float: right;width: 200px;margin-left: 10px;">
+                <form method="get">
+                    <div class="input-group">
+                        <input type="text" class="form-control" placeholder="书名/作者/频道/类别" name="search_text"
+                               value="{{ search_text }}">
+                        <span class="input-group-btn">
+                        <button class="btn btn-default" type="submit">
+                            <i class="fa fa-search-plus" aria-hidden="true"></i>
+                        </button>
+                    </span>
+                    </div>
+                </form>
+            </div>
+
+        </div>
+
+        <div class="panel panel-default" style="margin-bottom: 1px">
+            <div class="panel-heading">
+                <i class="fa fa-list" aria-hidden="true"></i>
+                小说列表
+            </div>
+
+            <table class="table table-bordered">
+                <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>小说封面</th>
+                    <th>书名</th>
+                    <th>简介</th>
+                    <th>作者</th>
+                    <th>类别</th>
+                    <th>频道分类</th>
+                    <th>字数(万字)</th>
+                    <th>状态</th>
+                    <th>最新更新时间</th>
+                    <th>评分(分)</th>
+                    <th>阅读量(万次)</th>
+                    <th>累计人气值(万)</th>
+                    <th>操作</th>
+                </tr>
+                </thead>
+                <tbody>
+                {% for obj in queryset %}
+                    <tr>
+                        <td>{{ obj.id }}</td>
+                        <td>
+                            {#   判断图片名前4个字符是否以http开头  #}
+                            {% if obj.img_src.name|slice:":4" == "http" %}
+                                {#   网址图片 http...  #}
+                                <img src="{{ obj.img_src.name }}" style="height: 100px;width: 80px;" alt="">
+                            {% else %}
+                                {# 上传图片的访问地址 /media/book/...  #}
+                                <img src="{{ obj.img_src.url }}" style="height: 100px;width: 80px;" alt="">
+                            {% endif %}
+                        </td>
+                        <td>{{ obj.book_name }}</td>
+                        <td>{{ obj.introduction }}</td>
+                        <td>{{ obj.author }}</td>
+                        <td>{{ obj.category }}</td>
+                        <td>{{ obj.channel }}</td>
+                        <td>{{ obj.word_count }}</td>
+                        <td>{{ obj.state }}</td>
+                        <td>{{ obj.last_update|date:"Y-m-d" }}</td>
+                        <td>{{ obj.rating }}</td>
+                        <td>{{ obj.reading_count }}</td>
+                        <td>{{ obj.popularity_value }}</td>
+                        <td>
+                            <!-- 编辑按钮 -->
+                            <a class="btn btn-primary btn-xs" href="/book/{{ obj.id }}/edit/"><i class="fa fa-edit"
+                                                                                                 aria-hidden="true"></i></a>
+                            <!-- 删除按钮 -->
+                            <button id="{{ obj.id }}" type="button" class="btn btn-danger btn-xs btn-delete"><i
+                                    class="fa fa-trash-o" aria-hidden="true"></i></button>
+                        </td>
+                    </tr>
+                {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+        <!-- 分页 -->
+        <div class="clearfix">
+            <ul class="pagination " style="float: right">
+                {{ page_string }}
+
+                <!-- 页面搜索 -->
+                <li>
+                    <div style="float: left ;margin-left: -1px">
+                        <input id="searchPage" type="text" class="form-control"
+                               style="position: relative;float: left;display: inline-block; width: 60px;border-radius: 0;"
+                               placeholder="页码" name="page">
+                        <button id="btnPage" type="button" style="border-radius: 0" class="btn btn-default"><i
+                                class="fa fa-arrow-up" aria-hidden="true"></i></button>
+                    </div>
+                </li>
+            </ul>
+        </div>
+
+        <!-- 删除（模态对话框） -->
+        <div class="modal fade" id="deleteModal" tabindex="-1" role="dialog" aria-labelledby="myModalLabel">
+            <div class="modal-dialog" role="document">
+                <div class="alert alert-danger alert-dismissible fade in" role="alert">
+                    <h4>是否确定删除？</h4>
+                    <p style="margin: 10px 0">删除后，数据将无法恢复！！！</p>
+                    <p style="text-align: right">
+                        <a id="confirmDelete" class="btn btn-danger" href="#">确 定</a>
+                        <button type="button" class="btn btn-default" data-dismiss="modal">取 消</button>
+                    </p>
+                </div>
+            </div>
+        </div>
+
+    </div>
+{% endblock %}
+
+{% block js %}
+    <script type="text/javascript">
+        // DOM加载完毕后执行内部代码
+        $(function () {
+            // 给class=btn-delete 按钮绑定点击事件 (数据删除功能)
+            $(".btn-delete").click(function () {
+
+                // 显示id=deleteModal的对话模态框
+                $("#deleteModal").modal("show");
+
+                // 获取当前点击行的ID
+                let id = $(this).attr("id");
+
+                //找到id=confirmDelete的<a>标签修改href的值
+                $("#confirmDelete").attr("href", "/book/" + id + "/delete/");
+
+            });
+
+            // 给id=btnPage的按钮绑定点击事件 (页面搜索功能)
+            $("#btnPage").click(function () {
+
+                // 获取id=searchPage页面搜索输入框中的内容
+                let page = $("#searchPage").val();
+
+                // 搜索关键字
+                let searchParam = "{{ search_text }}"
+                let url = "?page=" + page;  // 默认url
+
+                if (searchParam !== "") {
+                    url += "&" + key + "=" + searchParam;
+                }
+
+                window.location.href = url;  // 跳转
+
+            });
+        })
+
+    </script>
+{% endblock %}

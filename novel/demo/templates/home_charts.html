@@ -1,0 +1,348 @@
+{% extends 'layout.html' %}
+
+{% load static %}
+
+{% block content %}
+    <div class="container-fluid">
+    <div class="row">
+        <div class="col-sm-3">
+            <div class="panel panel-default">
+                <div class="panel-body">
+                    <h3 style="height: 30px;text-align: center;font-size: 20px;">总数据量: <span style="color: #2aabd2">{{ count }}条</span></h3>
+                </div>
+            </div>
+        </div>
+         <div class="col-sm-3">
+            <div class="panel panel-default">
+                <div class="panel-body">
+                    <h3 style="height: 30px;text-align: center;font-size: 20px;">平均评分: <span style="color: #2aabd2">{{ res_dict.avg_rating }}分</span></h3>
+                </div>
+            </div>
+        </div>
+         <div class="col-sm-3">
+            <div class="panel panel-default">
+                <div class="panel-body">
+                    <h3 style="height: 30px;text-align: center;font-size: 20px;">平均阅读量: <span style="color: #2aabd2">{{ res_dict.avg_reading }}万次</span></h3>
+                </div>
+            </div>
+        </div>
+         <div class="col-sm-3">
+            <div class="panel panel-default">
+                <div class="panel-body">
+                    <h3 style="height: 30px;text-align: center;font-size: 20px;">最高累计人气值: <span style="color: #2aabd2">{{ res_dict.max_popularity }}万</span></h3>
+                </div>
+            </div>
+        </div>
+    </div>
+
+        <div class="row">
+            <div class="col-sm-6">
+                <div class="panel panel-default">
+                    <div class="panel-heading" style="line-height: 30px;"><i class="fa fa-pie-chart"
+                                                                             aria-hidden="true"></i> 各频道分类饼图
+                    </div>
+
+                    <!-- 各频道分类饼图 -->
+                    <div class="panel-body">
+                        <div id="pie1" style="width: 100%;height: 300px;"></div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-sm-6">
+                <div class="panel panel-default">
+                    <div class="panel-heading" style="line-height: 30px;">
+                        <i class="fa fa-pie-chart" aria-hidden="true"></i> {{ title1 }}小说状态占比饼图
+
+                        <!-- 频道分类切换下拉选择框 -->
+                        <div style="float: right;width: 160px;">
+                            <form method="get">
+                                <div class="input-group">
+                                    <select class="form-control" name="switch1" style="height: 30px;">
+                                        <option value="">频道切换</option>
+                                        <option value="男生原创">男生原创</option>
+                                        <option value="女生原创">女生原创</option>
+                                        <option value="出版图书">出版图书</option>
+                                    </select>
+                                    <span class="input-group-btn">
+                        <button class="btn btn-default" type="submit" style="height: 30px;">
+                            <i class="fa fa-exchange" aria-hidden="true"></i>
+                        </button>
+                    </span>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+
+                    <!-- 状态占比饼图 -->
+                    <div class="panel-body">
+                        <div id="pie3" style="width: 100%;height: 300px;min-height: 240px;"></div>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+
+        <div class="panel panel-default">
+            <div class="panel-heading" style="line-height: 30px;">
+                <i class="fa fa-pie-chart" aria-hidden="true"></i> {{ title2 }}小说类型分布环形图
+
+                <!-- 频道分类切换下拉选择框 -->
+                <div style="float: right;width: 160px;">
+                    <form method="get">
+                        <div class="input-group">
+                            <select class="form-control" name="switch2" style="height: 30px;">
+                                <option value="">频道切换</option>
+                                <option value="男生原创">男生原创</option>
+                                <option value="女生原创">女生原创</option>
+                                <option value="出版图书">出版图书</option>
+                            </select>
+                            <span class="input-group-btn">
+                        <button class="btn btn-default" type="submit" style="height: 30px;">
+                            <i class="fa fa-exchange" aria-hidden="true"></i>
+                        </button>
+                    </span>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            <!-- 小说类型分布环形图 -->
+            <div class="panel-body">
+                <div id="pie2" style="width: 100%;height: 400px;"></div>
+            </div>
+        </div>
+    </div>
+{% endblock %}
+
+{% block js %}
+    <script src="{% static 'js/echarts.js' %}"></script>
+    <script type="text/javascript">
+        // DOM加载完毕后执行内部代码
+        $(function () {
+            initPie1();  // 各频道分类占比饼图
+            initPie2();  // 频道小说类型分布环形图
+            initPie3();  // 状态占比饼图
+        })
+
+        /**
+         * 初始化各频道分类占比饼图
+         */
+        function initPie1() {
+            // 基于准备好的dom，初始化echarts实例
+            let myChart = echarts.init(document.getElementById('pie1'));
+
+            // 指定图表的配置项和数据
+            const option = {
+                title: {
+                    text: '频道分类占比饼图',
+                    left: 'center',
+                    top: '10%',     // 标题距离图表顶部 10% 的高度
+                    padding: 10,    // 统一内边距
+                    textStyle: {
+                        fontSize: 14,
+                        fontWeight: 'bold'
+                    },
+                },
+                tooltip: {
+                    trigger: 'item'
+                },
+                legend: {
+                    orient: 'vertical',
+                    bottom: 'bottom',
+                },
+                color: ['#FF0000', '#0000FF', '#00FF00'],
+                series: [
+                    {
+                        name: '频道类型',
+                        type: 'pie',
+                        radius: '50%',
+
+                        data: [
+                            // {value: 1048, name: 'Search Engine'},
+                            {% for row in channel_queryset %}
+                                {value: {{ row.count }}, name: '{{ row.channel }}'},
+                            {% endfor %}
+
+                        ],
+                        label: {
+                            show: true,
+                            position: 'outside',  // 标签位置：outside/inside 外部/内部
+                            formatter: '{b}: {c} ({d}%)', // 显示名称、数值、百分比
+                            fontStyle: 'normal',
+                            fontSize: 10
+                        },
+                        emphasis: {
+                            itemStyle: {
+                                shadowBlur: 10,
+                                shadowOffsetX: 0,
+                                shadowColor: 'rgba(0, 0, 0, 0.5)'
+                            }
+                        }
+                    }
+                ]
+            };
+
+            // 使用刚指定的配置项和数据显示图表。
+            myChart.setOption(option);
+
+            // 窗口变化时自适应图表大小
+            window.addEventListener('resize', () => myChart.resize());
+
+        }
+
+        /**
+         * 初始化频道小说类型分布环形图
+         */
+        function initPie2() {
+            // 基于准备好的dom，初始化echarts实例
+            let myChart = echarts.init(document.getElementById('pie2'));
+
+            // 指定图表的配置项和数据
+            const option = {
+                title: {
+                    text: '{{ title2 }}类型分布环形图',
+                    left:'left',
+                    //right: 'right',
+                    top: 'top',     // 标题距离图表顶部1%的高度
+                    padding: 10,    // 统一内边距
+                    textStyle: {
+                        fontSize: 14,
+                        fontWeight: 'bold'
+                    },
+                },
+                tooltip: {
+                    trigger: 'item'
+                },
+                legend: {
+                    type: 'scroll', // 启用滚动分页
+                    orient: 'vertical',
+                    left: 20,
+                    //right: 10,
+                    top: 20,
+                    bottom: 20,
+                    pageButtonItemGap: 5, // 分页按钮与图例项的间距
+                    pageButtonGap: 10, // 分页按钮之间的间距
+                    pageButtonPosition: 'end', // 分页按钮位置
+                    pageIconSize: 15, // 分页按钮大小
+                    pageTextStyle: {
+                        color: '#666' // 分页文本颜色
+                    },
+
+                },
+                //color: [],
+                series: [
+                    {
+                        name: '小说类型',
+                        type: 'pie',
+                        radius: ['40%', '70%'],
+                        data: [
+                            // {value: 1048, name: 'Search Engine'},
+                            {% for row in channel_category_queryset %}
+                                {value: {{ row.count }}, name: '{{ row.category }}'},
+                            {% endfor %}
+
+                        ],
+                        label: {
+                            show: true,
+                            position: 'outside',  // 标签位置：outside/inside 外部/内部
+                            formatter: '{b}: {d}%',  // 显示名称和百分比
+                            fontFamily: 'Microsoft YaHei',
+                            fontStyle: 'normal',
+                            fontSize: 10
+                        },
+                     markPoint: {
+                            data: [
+                                {type: 'max', name: '最大值'},
+                                {type: 'min', name: '最小值'}
+                            ]
+                        },
+                        emphasis: {
+                            itemStyle: {
+                                shadowBlur: 10,
+                                shadowOffsetX: 0,
+                                shadowColor: 'rgba(0, 0, 0, 0.5)'
+                            }
+                        }
+                    }
+                ]
+            };
+
+            // 使用刚指定的配置项和数据显示图表。
+            myChart.setOption(option);
+
+            // 窗口变化时自适应图表大小
+            window.addEventListener('resize', () => myChart.resize());
+        }
+
+        /**
+         * 初始化状态占比饼图
+         */
+        function initPie3() {
+            // 基于准备好的dom，初始化echarts实例
+            let myChart = echarts.init(document.getElementById('pie3'));
+
+            // 指定图表的配置项和数据
+            const option = {
+                title: {
+                    text: '{{ title1 }}小说状态占比饼图',
+                    left: 'center',
+                    top: '2%',     // 标题距离图表顶部 10% 的高度
+                    padding: 10,    // 统一内边距
+                    textStyle: {
+                        fontSize: 14,
+                        fontWeight: 'bold'
+                    },
+                },
+                tooltip: {
+                    trigger: 'item'
+                },
+                legend: {
+                    orient: 'vertical',
+                    bottom: 'bottom',
+                },
+                color: ['#CD7F32', '#C0C0C0'],
+                series: [
+                    {
+                        name: '状态',
+                        type: 'pie',
+                        radius: '50%',
+
+                        data: [
+                            // {value: 1048, name: 'Search Engine'},
+                            {% for row in state_queryset %}
+                                {value: {{ row.count }}, name: '{{ row.state }}'},
+                            {% endfor %}
+
+                        ],
+                        label: {
+                            show: true,
+                            position: 'outside',  // 标签位置：outside/inside 外部/内部
+                            formatter: '{b}: {c} ({d}%)', // 显示名称、数值、百分比
+                            fontStyle: 'normal', // italic 斜体
+                            fontSize: 10
+                        },
+                        emphasis: {
+                            itemStyle: {
+                                shadowBlur: 10,
+                                shadowOffsetX: 0,
+                                shadowColor: 'rgba(0, 0, 0, 0.5)'
+                            }
+                        }
+                    }
+                ]
+            };
+
+            // 使用刚指定的配置项和数据显示图表。
+            myChart.setOption(option);
+
+            // 窗口变化时自适应图表大小
+            window.addEventListener('resize', () => myChart.resize());
+
+        }
+
+
+    </script>
+
+
+{% endblock %}

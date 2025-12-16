@@ -1,0 +1,72 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Novel</title>
+    <link rel="stylesheet" href="{% static 'plugins/bootstrap-3.4.1/css/bootstrap.min.css' %}">
+    <link rel="stylesheet" href="{% static 'plugins/font-awesome-4.7.0/css/font-awesome.css' %}">
+    <link rel="stylesheet" href="{% static 'css/layout.css' %}">
+    {% block css %}{% endblock %}
+</head>
+<body>
+<!-- 顶部导航 -->
+<nav class="navbar navbar-default navbar-fixed-top">
+    <div class="container-fluid">
+        <div class="navbar-header">
+            <button type="button" class="navbar-toggle collapsed" data-toggle="collapse"
+                    data-target="#bs-example-navbar-collapse-1" aria-expanded="false">
+                <span class="sr-only"></span>
+                <span class="icon-bar"></span>
+                <span class="icon-bar"></span>
+                <span class="icon-bar"></span>
+            </button>
+            <div class="navbar-brand"><span class="glyphicon glyphicon-leaf" aria-hidden="true"></span>
+                小说数据分析系统
+            </div>
+        </div>
+
+        <!-- 用户信息 -->
+        <div class="collapse navbar-collapse" id="bs-example-navbar-collapse-1">
+            <ul class="nav navbar-nav navbar-right">
+                <li class="dropdown">
+                    <a href="#" class="dropdown-toggle" data-toggle="dropdown" role="button" aria-haspopup="true"
+                       aria-expanded="false">
+                        {% if request.session.info.image %}
+                            <img src="{{ request.session.info.image }}" alt="头像" style="width: 32px;height: 32px;">
+                            {{ request.session.info.name }}
+                        {% else %}
+                            {{ request.session.info.name }}
+                        {% endif %}
+                        <span class="caret"></span></a>
+                    <ul class="dropdown-menu">
+                        <li><a href="/user/edit/"><i class="fa fa-user" aria-hidden="true"></i> 我的信息</a></li>
+                        <li role="separator" class="divider"></li>
+                        <li><a href="/logout/"><i class="fa fa-power-off" aria-hidden="true"></i> 注销</a></li>
+                    </ul>
+                </li>
+            </ul>
+        </div>
+    </div>
+</nav>
+<!-- 左侧导航 -->
+<nav id="sidebar">
+    <ul class="nav nav-pills nav-stacked sidebar-nav navbar">
+        <li><a href="/home/"><span class="glyphicon glyphicon-home"></span> 主页</a></li>
+        <li><a href="/wordcloud/charts/"><i class="fa fa-wikipedia-w" aria-hidden="true"></i> 词云图分析</a></li>
+        <li><a href="/popularity/analysis/"><span class="glyphicon glyphicon-fire" aria-hidden="true"></span> 累计人气值分析</a></li>
+        <li><a href="/reading/analysis/"><i class="fa fa-eye" aria-hidden="true"></i> 阅读量分析</a></li>
+        <li><a href="/rating/analysis/"><i class="fa fa-star-half-o" aria-hidden="true"></i> 评分分析</a></li>
+         <li><a href="/predict/"><i class="fa fa-question" aria-hidden="true"></i> 评分预测</a></li>
+        <li><a href="/book/list/"><i class="fa fa-book" aria-hidden="true"></i> 小说数据管理</a></li>
+    </ul>
+</nav>
+
+<div>
+    {% block content %}{% endblock %}
+</div>
+<script src="{% static 'js/jquery-3.6.0.min.js' %}"></script>
+<script src="{% static 'plugins/bootstrap-3.4.1/js/bootstrap.min.js' %}"></script>
+{% block js %}{% endblock %}
+</body>
+</html>
